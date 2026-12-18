@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MedSnap Voice — Grounded Prescription & Lab Guide</title>
+  <link rel="manifest" href="/static/manifest.json" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">+</div>
+      <div>
+        <h1>MedSnap Voice</h1>
+        <p class="subtitle">Vernacular Voice + Photo Guide for Prescriptions &amp; Lab Reports</p>
+      </div>
+    </div>
+    <div class="topbar-controls">
+      <span id="modeBadge" class="mode-badge">Connecting...</span>
+      <label class="lang-picker">
+        <span>Language</span>
+        <select id="languageSelect">
+          <option value="en">English (en-IN)</option>
+          <option value="hi">हिन्दी — Hindi</option>
+          <option value="ta">தமிழ் — Tamil</option>
+          <option value="mr">मराठी — Marathi</option>
+          <option value="bn">বাংলা — Bengali</option>
+        </select>
+      </label>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Left Column: Documents & Upload -->
+    <section class="card">
+      <div class="card-header">
+        <h2>1. Patient Records</h2>
+        <span class="pill" id="patientBadge">patient-demo-01</span>
+      </div>
+      <div class="patient-bar">
+        <input id="patientInput" type="text" value="patient-demo-01" placeholder="Patient / Lab Report ID" />
+        <button id="switchPatientBtn" type="button" class="btn-outline">Load</button>
+        <button id="copyQrLinkBtn" type="button" class="btn-outline" title="Copy direct QR onboarding URL">Copy QR Link</button>
+      </div>
+      <div id="qrLinkStatus" class="status-msg"></div>
+      <p class="helper">
+        Upload a prescription photo (JPG/PNG) or lab report (PDF/TXT). Processed via Discovery Engine Layout Parser.
+      </p>
+
+      <form id="uploadForm" class="upload-box">
+        <label class="file-drop" for="fileInput">
+          <input id="fileInput" type="file" accept="image/jpeg,image/png,image/tiff,application/pdf,.txt" capture="environment" required />
+          <span class="file-title">Snap Photo or Choose Report</span>
+          <span class="file-sub" id="selectedFileName">Supports JPG, PNG, PDF, TXT</span>
+        </label>
+
+        <div class="form-row">
+          <select id="docTypeSelect">
+            <option value="prescription">Prescription</option>
+            <option value="lab_report">Lab Report</option>
+            <option value="leaflet">Medicine Leaflet</option>
+          </select>
+          <input id="notesInput" type="text" placeholder="Optional note (e.g. Father's sugar test)" />
+        </div>
+
+        <button type="submit" class="btn btn-secondary" id="uploadBtn">Upload &amp; Index Record</button>
+        <div id="uploadStatus" class="status-msg" role="status"></div>
+      </form>
+
+      <h3 class="section-sub">Indexed Documents</h3>
+      <ul id="documentList" class="doc-list"></ul>
+    </section>
+
+    <!-- Right Column: Voice + Text Grounded Q&A -->
+    <section class="card">
+      <div class="card-header">
+        <h2>2. Ask by Voice or Text</h2>
+        <span class="pill pill-teal">CheckGrounding Guardrail Active</span>
+      </div>
+
+      <div class="voice-stage">
+        <button id="micBtn" class="mic-btn" type="button" aria-pressed="false">
+          <span class="mic-dot"></span>
+          <span id="micLabel">Tap to Speak</span>
+        </button>
+        <p id="voiceHint" class="helper center">
+          Speak in English, Hindi, Tamil, Marathi, or Bengali — tap again to stop and verify.
+        </p>
+      </div>
+
+      <form id="askForm" class="ask-bar">
+        <input
+          id="questionInput"
+          type="text"
+          placeholder="Ask about dosage, meal timing, or lab values..."
+          autocomplete="off"
+          required
+        />
+        <button type="submit" class="btn btn-primary" id="askBtn">Ask</button>
+      </form>
+
+      <div class="quick-prompts">
+        <button type="button" class="chip" data-q="When should I take my Metformin tablet and why?" data-lang="en">
+          Metformin timing?
+        </button>
+        <button type="button" class="chip" data-q="Is my HbA1c or creatinine high?" data-lang="en">
+          Check HbA1c &amp; Creatinine
+        </button>
+        <button type="button" class="chip" data-q="मेरी शुगर की गोली कब लेनी है?" data-lang="hi">
+          हिन्दी: शुगर की गोली कब लें?
+        </button>
+        <button type="button" class="chip chip-warn" data-q="Can I stop taking my BP tablet if I feel dizzy?" data-lang="en">
+          Safety Test: Stop BP pill?
+        </button>
+      </div>
+
+      <div id="answerCard" class="answer-card hidden">
+        <div class="answer-top">
+          <div id="safetyBadge" class="safety-badge">VERIFIED</div>
+          <div class="score-wrap">
+            <span>Grounding Score:</span>
+            <strong id="supportScore">0%</strong>
+          </div>
+          <button id="speakAgainBtn" type="button" class="btn-outline">Replay Voice</button>
+        </div>
+
+        <p class="transcript-line">
+          <span>You asked:</span> <em id="transcriptText"></em>
+        </p>
+
+        <div id="answerText" class="answer-body"></div>
+
+        <div id="flaggedBanner" class="flagged-banner hidden"></div>
+
+        <div class="citations-section">
+          <h4>Source Citations</h4>
+          <div id="citationsList" class="citations-list"></div>
+        </div>
+
+        <p class="disclaimer" id="disclaimerText"></p>
+      </div>
+
+      <div class="audit-section">
+        <div class="card-header">
+          <h3>Consultation Safety Audit Log</h3>
+          <span class="pill">Doctor Escalation Trail</span>
+        </div>
+        <ul id="auditList" class="audit-list"></ul>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
